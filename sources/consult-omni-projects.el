@@ -200,9 +200,8 @@ Description of Arguments:
   "TODO"
   (pcase consult-omni-projects-project-backend
     ;; project is cl-object, projectile is just string path
-    ('project (project--remember-dir root-dir))
-    ('projectile (projectile-switch-project-by-name project)))
-  )
+    ('project (project--remember-dir dir))
+    ('projectile (projectile-add-known-project dir))))
 
 (defun consult-omni--projects-default-callback (cand)
   "Callback function for CAND from `consult-omni-projects'."
