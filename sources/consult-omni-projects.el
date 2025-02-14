@@ -189,8 +189,20 @@ Description of Arguments:
     ('project (project-files project))
     ('projectile (projectile-project-files project))))
 
-(defun consult-omni--projects-project-switch-project (project))
-(defun consult-omni--projects-project--remember-dir (dir))
+(defun consult-omni--projects-project-switch-project (root-dir)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ;; project is cl-object, projectile is just string path
+    ('project (project-switch-project root-dir))
+    ('projectile (projectile-switch-project-by-name project))))
+
+(defun consult-omni--projects-project--remember-dir (dir)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ;; project is cl-object, projectile is just string path
+    ('project (project--remember-dir root-dir))
+    ('projectile (projectile-switch-project-by-name project)))
+  )
 
 (defun consult-omni--projects-default-callback (cand)
   "Callback function for CAND from `consult-omni-projects'."
