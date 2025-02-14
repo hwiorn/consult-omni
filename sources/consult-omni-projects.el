@@ -165,10 +165,9 @@ Description of Arguments:
 (defun consult-omni--projects-project--find-in-directory (dir)
   "TODO"
   (pcase consult-omni-projects-project-backend
-    ('project project--find-in-directory)
-    ('projectile                        ;; TODO
-     ))
-  )
+    ('project (project--find-in-directory dir))
+    ('projectile (projectile-acquire-root))))
+
 (defun consult-omni--projects-project-root (project))
 (defun consult-omni--projects-project-name (project))
 (defun consult-omni--projects-project-files (project))
