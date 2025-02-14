@@ -205,17 +205,17 @@ Description of Arguments:
   "Callback function for CAND from `consult-omni-projects'."
   (let* ((dir (get-text-property 0 :title cand))
          (project (get-text-property 0 :project cand))
-         (root (and project (project-root project))))
-    (if root (project-switch-project root)
+         (root (and project (consult-omni--projects-project-root project))))
+    (if root (consult-omni--projects-project-switch-project root)
       (funcall consult-omni-projects-default-fallback-switch-command dir))))
 
 (defun consult-omni--projects-add-project-to-list (cand)
   "Add the missing project CAND to `project--list'."
   (let* ((dir (read-directory-name (format "Find Project Directory for %s: " (propertize cand 'face 'font-lock-keyword-face)) default-directory nil t))
          (project (project--find-in-directory dir))
-         (root (and project (project-root project))))
-    (when (file-exists-p dir) (project--remember-dir dir)
-          (if root (project-switch-project root)
+         (root (and project (consult-omni--projects-project-root project))))
+    (when (file-exists-p dir) (consult-omni--projects-project--remember-dir dir)
+          (if root (consult-omni--projects-project-switch-project root)
             (funcall consult-omni-projects-default-fallback-switch-command dir)))
     dir))
 
@@ -249,28 +249,28 @@ Description of Arguments:
          (name (read-string (concat "Project Name for %s: " (propertize cand 'face 'font-lock-keyword-face)) cand))
          (target (expand-file-name (file-name-as-directory name) dir)))
     (funcall consult-omni-projects-create-new-func target)
-    (when (file-exists-p target) (project--remember-dir target))
+    (when (file-exists-p target) (consult-omni--projects-project--remember-dir target))
     target))
 
 (defun consult-omni--projects-make-new-project-dwim (cand)
   "Add existing ro make new project for CAND."
   (let* ((dir (read-directory-name (format "Select Directory for %s: " (propertize cand 'face 'font-lock-keyword-face)) (or (and consult-omni-projects-default-projects-folder (file-name-as-directory consult-omni-projects-default-projects-folder)) default-directory) nil t))
-         (project (project--find-in-directory dir))
-         (root (and project (project-root project)))
+         (project (consult-omni--projects-project--find-in-directory dir))
+         (root (and project (consult-omni--projects-project-root project)))
          (existing  (if project
                         (y-or-n-p "There is an existing project in that directory.  Do you want to open that project?")))
          (new (unless existing (y-or-n-p (format "Do you want to make a new project under %s?" dir)))))
     (cond
      (existing
-      (when (file-exists-p dir) (project--remember-dir dir)
-            (if root (project-switch-project root)
+      (when (file-exists-p dir) (consult-omni--projects-project--remember-dir dir)
+            (if root (consult-omni--projects-project-switch-project root)
               (funcall consult-omni-projects-default-fallback-switch-command dir))))
      (new
       (let* ((name (read-string (format "Project Name for %s: " (propertize cand 'face 'font-lock-keyword-face)) cand))
              (target (expand-file-name (file-name-as-directory name) dir)))
         (funcall consult-omni-projects-create-new-func target)
         (when (file-exists-p target)
-          (project--remember-dir target)
+          (consult-omni--projects-project--remember-dir target)
           (setq dir target)))))
     dir))
 
@@ -289,16 +289,16 @@ well as the function
     (delq nil (mapcar (lambda (item)
                         (let* ((source "Projects")
                                (path (car item))
-                               (project (and (stringp path) (file-exists-p path) (project--find-in-directory path)))
-                               (title (or (and project (project-root project)) path))
-                               (name (or (and project (project-name project)) (file-name-nondirectory path)))
-                               (p-files (and project (project-files project)))
+                               (project (and (stringp path) (file-exists-p path) (consult-omni--projects-project--find-in-directory path)))
+                               (title (or (and project (consult-omni--projects-project-root project)) path))
+                               (name (or (and project (consult-omni--projects-project-name project)) (file-name-nondirectory path)))
+                               (p-files (and project (consult-omni--projects-project-files project)))
                                (nfiles (and (listp p-files) (length p-files)))
                                (size (and (stringp title) (file-exists-p title) (file-size-human-readable (file-attribute-size (file-attributes title)))))
                                (decorated (consult-omni--projects-format-candidate :source source :title title  :name name :nfiles nfiles :size size)))
                           (when (stringp decorated) (add-text-properties 0 1 `(:source ,source :title ,title :query ,query :project ,project :dir ,title :name ,name) decorated))
                           decorated))
-                      (cl-remove-if-not (lambda (item) (string-match (format ".*%s.*" query) (car item))) project--list)))))
+                      (cl-remove-if-not (lambda (item) (string-match (format ".*%s.*" query) (car item))) (consult-omni--projects-project--list))))))
 
 (cl-defun consult-omni--projects-fetch-results (input &rest args &key callback &allow-other-keys)
   "Fetch list of projects matching INPUT in `project--list' with ARGS.
@@ -312,14 +312,14 @@ well as the function
 `consult-omni--multi-update-dynamic-candidates' for how CALLBACK is used."
   (pcase-let* ((`(,query . ,opts) (consult-omni--split-command input (seq-difference args (list :callback callback))))
                (opts (car-safe opts))
-               (projects (cl-remove-if-not (lambda (item) (string-match (format ".*%s.*" query) (car item))) project--list)))
+               (projects (cl-remove-if-not (lambda (item) (string-match (format ".*%s.*" query) (car item))) (consult-omni--projects-project--list))))
     (delq nil (cl-loop for item in  projects
                        collect (let* ((source "Projects")
                                       (path (car item))
-                                      (project (and (stringp path) (file-exists-p path) (project--find-in-directory path)))
-                                      (title (or (and project (project-root project)) path))
-                                      (name (or (and project (project-name project)) (file-name-nondirectory path)))
-                                      (p-files (and project (project-files project)))
+                                      (project (and (stringp path) (file-exists-p path) (consult-omni--projects-project--find-in-directory path)))
+                                      (title (or (and project (consult-omni--projects-project-root project)) path))
+                                      (name (or (and project (consult-omni--projects-project-name project)) (file-name-nondirectory path)))
+                                      (p-files (and project (consult-omni--projects-project-files project)))
                                       (nfiles (and (listp p-files) (length p-files)))
                                       (size (and (stringp title) (file-exists-p title) (file-size-human-readable (file-attribute-size (file-attributes title)))))
                                       (decorated (consult-omni--projects-format-candidate :source source :path title  :name name :nfiles nfiles :size size)))
@@ -333,7 +333,7 @@ well as the function
                             :require-match nil
                             :category 'project
                             ;; :face 'consult-omni-files-title-face
-                            :on-setup #'project--read-project-list
+                            :on-setup #'consult-omni--projects-project--read-project-list
                             :request #'consult-omni--projects-fetch-results
                             :min-input 0
                             :on-preview (lambda (cand) (funcall consult-omni-projects-preview-func cand))
@@ -342,7 +342,10 @@ well as the function
                             :preview-key consult-omni-preview-key
                             :search-hist 'consult-omni--search-history
                             :select-hist 'consult-omni--selection-history
-                            :enabled (lambda () (bound-and-true-p project--list))
+                            :enabled (lambda ()
+                                       (pcase consult-omni-projects-project-backend
+                                         ('project (bound-and-true-p project--list))
+                                         ('projectile (bound-and-true-p projectile-known-projects))))
                             :group #'consult-omni--group-function
                             :sort t
                             :interactive consult-omni-intereactive-commands-type
