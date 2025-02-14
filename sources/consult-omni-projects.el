@@ -110,7 +110,7 @@ the directory path where the new project will be created."
   "TODO"
   (pcase consult-omni-projects-project-backend
     ('project project--list)
-    ('projectile (list projectile-known-projects))))
+    ('projectile (mapcar (lambda (it) (list it)) projectile-known-projects))))
 
 (defun consult-omni--projects-project--find-in-directory (dir)
   "TODO"
