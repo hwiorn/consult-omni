@@ -100,11 +100,6 @@ the directory path where the new project will be created."
           (function :tag "Make directory" make-directory)
           (function :tag "Custom Function")))
 
-(defun consult-omni--projects-default-preview (cand)
-  "Preview function for CAND from `consult-omni-projects'."
-  (if-let* ((dir (get-text-property 0 :title cand)))
-      (dired dir)))
-
 (defun consult-omni--projects-on-setup ()
   "TODO"
   (pcase consult-omni-projects-project-backend
@@ -158,7 +153,6 @@ the directory path where the new project will be created."
     ('project (project--remember-dir dir))
     ('projectile (projectile-add-known-project dir))))
 
-
 (defvar consult-omni--projects-create-new-project-hook nil
   "Functions called after `consult-omni-projects-create-new-func'.
 
@@ -201,6 +195,11 @@ Description of Arguments:
          ((stringp match-str)
           (setq str (consult-omni--highlight-match match-str str t)))))
     str))
+
+(defun consult-omni--projects-default-preview (cand)
+  "Preview function for CAND from `consult-omni-projects'."
+  (if-let* ((dir (get-text-property 0 :title cand)))
+      (dired dir)))
 
 (defun consult-omni--projects-default-callback (cand)
   "Callback function for CAND from `consult-omni-projects'."
