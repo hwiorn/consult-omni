@@ -285,7 +285,8 @@ section on REQUEST in documentation for `consult-omni-define-source' as
 well as the function
 `consult-omni--multi-update-dynamic-candidates' for how CALLBACK is used."
   (pcase-let* ((`(,query . ,opts) (consult-omni--split-command input (seq-difference args (list :callback callback))))
-               (opts (car-safe opts)))
+               (opts (car-safe opts))
+               (case-fold-search t))
     (delq nil (mapcar (lambda (item)
                         (let* ((source "Projects")
                                (path (car item))
@@ -312,6 +313,7 @@ well as the function
 `consult-omni--multi-update-dynamic-candidates' for how CALLBACK is used."
   (pcase-let* ((`(,query . ,opts) (consult-omni--split-command input (seq-difference args (list :callback callback))))
                (opts (car-safe opts))
+               (case-fold-search t)
                (projects (cl-remove-if-not (lambda (item) (string-match (format ".*%s.*" query) (car item))) (consult-omni--projects-project--list))))
     (delq nil (cl-loop for item in  projects
                        collect (let* ((source "Projects")
