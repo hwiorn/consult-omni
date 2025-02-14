@@ -148,6 +148,33 @@ Description of Arguments:
   (if-let* ((dir (get-text-property 0 :title cand)))
       (dired dir)))
 
+(defun consult-omni--projects-on-setup ()
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ('project (project--read-project-list))
+    ('projectile                        ;; TODO
+     )))
+
+(defun consult-omni--projects-project--list ()
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ('project project--list)
+    ('projectile                        ;; TODO
+     )))
+
+(defun consult-omni--projects-project--find-in-directory (dir)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ('project project--find-in-directory)
+    ('projectile                        ;; TODO
+     ))
+  )
+(defun consult-omni--projects-project-root (project))
+(defun consult-omni--projects-project-name (project))
+(defun consult-omni--projects-project-files (project))
+(defun consult-omni--projects-project-switch-project (project))
+(defun consult-omni--projects-project--remember-dir (dir))
+
 (defun consult-omni--projects-default-callback (cand)
   "Callback function for CAND from `consult-omni-projects'."
   (let* ((dir (get-text-property 0 :title cand))
