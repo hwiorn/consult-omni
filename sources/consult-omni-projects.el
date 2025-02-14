@@ -186,8 +186,8 @@ Description of Arguments:
   "TODO"
   (pcase consult-omni-projects-project-backend
     ;; project is cl-object, projectile is just string path
-    ('project (project-name project))
-    ('projectile (projectile-project-name project))))
+    ('project (project-files project))
+    ('projectile (projectile-project-files project))))
 
 (defun consult-omni--projects-project-switch-project (project))
 (defun consult-omni--projects-project--remember-dir (dir))
