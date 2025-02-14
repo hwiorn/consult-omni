@@ -168,9 +168,27 @@ Description of Arguments:
     ('project (project--find-in-directory dir))
     ('projectile (projectile-acquire-root))))
 
-(defun consult-omni--projects-project-root (project))
-(defun consult-omni--projects-project-name (project))
-(defun consult-omni--projects-project-files (project))
+(defun consult-omni--projects-project-root (project)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ;; project is cl-object, projectile is just string path
+    ('project (project-root project))
+    ('projectile project)))
+
+(defun consult-omni--projects-project-name (project)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ;; project is cl-object, projectile is just string path
+    ('project (project-name project))
+    ('projectile (projectile-project-name project))))
+
+(defun consult-omni--projects-project-files (project)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ;; project is cl-object, projectile is just string path
+    ('project (project-name project))
+    ('projectile (projectile-project-name project))))
+
 (defun consult-omni--projects-project-switch-project (project))
 (defun consult-omni--projects-project--remember-dir (dir))
 
