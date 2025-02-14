@@ -116,7 +116,7 @@ the directory path where the new project will be created."
   "TODO"
   (pcase consult-omni-projects-project-backend
     ('project (project--find-in-directory dir))
-    ('projectile (projectile-acquire-root))))
+    ('projectile (projectile-acquire-root dir))))
 
 (defun consult-omni--projects-project-root (project)
   "TODO"
@@ -144,7 +144,7 @@ the directory path where the new project will be created."
   (pcase consult-omni-projects-project-backend
     ;; project is cl-object, projectile is just string path
     ('project (project-switch-project root-dir))
-    ('projectile (projectile-switch-project-by-name project))))
+    ('projectile (projectile-switch-project-by-name root-dir))))
 
 (defun consult-omni--projects-project--remember-dir (dir)
   "TODO"
@@ -333,7 +333,7 @@ well as the function
                             :require-match nil
                             :category 'project
                             ;; :face 'consult-omni-files-title-face
-                            :on-setup #'consult-omni--projects-project--read-project-list
+                            :on-setup #'consult-omni--projects-on-setup
                             :request #'consult-omni--projects-fetch-results
                             :min-input 0
                             :on-preview (lambda (cand) (funcall consult-omni-projects-preview-func cand))
