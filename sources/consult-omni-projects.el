@@ -100,6 +100,65 @@ the directory path where the new project will be created."
           (function :tag "Make directory" make-directory)
           (function :tag "Custom Function")))
 
+(defun consult-omni--projects-default-preview (cand)
+  "Preview function for CAND from `consult-omni-projects'."
+  (if-let* ((dir (get-text-property 0 :title cand)))
+      (dired dir)))
+
+(defun consult-omni--projects-on-setup ()
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ('project (project--read-project-list))
+    ('projectile (projectile-load-known-projects))))
+
+(defun consult-omni--projects-project--list ()
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ('project project--list)
+    ('projectile projectile-known-projects)))
+
+(defun consult-omni--projects-project--find-in-directory (dir)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ('project (project--find-in-directory dir))
+    ('projectile (projectile-acquire-root))))
+
+(defun consult-omni--projects-project-root (project)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ;; project is cl-object, projectile is just string path
+    ('project (project-root project))
+    ('projectile project)))
+
+(defun consult-omni--projects-project-name (project)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ;; project is cl-object, projectile is just string path
+    ('project (project-name project))
+    ('projectile (projectile-project-name project))))
+
+(defun consult-omni--projects-project-files (project)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ;; project is cl-object, projectile is just string path
+    ('project (project-files project))
+    ('projectile (projectile-project-files project))))
+
+(defun consult-omni--projects-project-switch-project (root-dir)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ;; project is cl-object, projectile is just string path
+    ('project (project-switch-project root-dir))
+    ('projectile (projectile-switch-project-by-name project))))
+
+(defun consult-omni--projects-project--remember-dir (dir)
+  "TODO"
+  (pcase consult-omni-projects-project-backend
+    ;; project is cl-object, projectile is just string path
+    ('project (project--remember-dir dir))
+    ('projectile (projectile-add-known-project dir))))
+
+
 (defvar consult-omni--projects-create-new-project-hook nil
   "Functions called after `consult-omni-projects-create-new-func'.
 
@@ -142,66 +201,6 @@ Description of Arguments:
          ((stringp match-str)
           (setq str (consult-omni--highlight-match match-str str t)))))
     str))
-
-(defun consult-omni--projects-default-preview (cand)
-  "Preview function for CAND from `consult-omni-projects'."
-  (if-let* ((dir (get-text-property 0 :title cand)))
-      (dired dir)))
-
-(defun consult-omni--projects-on-setup ()
-  "TODO"
-  (pcase consult-omni-projects-project-backend
-    ('project (project--read-project-list))
-    ('projectile                        ;; TODO
-     )))
-
-(defun consult-omni--projects-project--list ()
-  "TODO"
-  (pcase consult-omni-projects-project-backend
-    ('project project--list)
-    ('projectile                        ;; TODO
-     )))
-
-(defun consult-omni--projects-project--find-in-directory (dir)
-  "TODO"
-  (pcase consult-omni-projects-project-backend
-    ('project (project--find-in-directory dir))
-    ('projectile (projectile-acquire-root))))
-
-(defun consult-omni--projects-project-root (project)
-  "TODO"
-  (pcase consult-omni-projects-project-backend
-    ;; project is cl-object, projectile is just string path
-    ('project (project-root project))
-    ('projectile project)))
-
-(defun consult-omni--projects-project-name (project)
-  "TODO"
-  (pcase consult-omni-projects-project-backend
-    ;; project is cl-object, projectile is just string path
-    ('project (project-name project))
-    ('projectile (projectile-project-name project))))
-
-(defun consult-omni--projects-project-files (project)
-  "TODO"
-  (pcase consult-omni-projects-project-backend
-    ;; project is cl-object, projectile is just string path
-    ('project (project-files project))
-    ('projectile (projectile-project-files project))))
-
-(defun consult-omni--projects-project-switch-project (root-dir)
-  "TODO"
-  (pcase consult-omni-projects-project-backend
-    ;; project is cl-object, projectile is just string path
-    ('project (project-switch-project root-dir))
-    ('projectile (projectile-switch-project-by-name project))))
-
-(defun consult-omni--projects-project--remember-dir (dir)
-  "TODO"
-  (pcase consult-omni-projects-project-backend
-    ;; project is cl-object, projectile is just string path
-    ('project (project--remember-dir dir))
-    ('projectile (projectile-add-known-project dir))))
 
 (defun consult-omni--projects-default-callback (cand)
   "Callback function for CAND from `consult-omni-projects'."
