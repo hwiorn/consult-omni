@@ -33,7 +33,17 @@ Can be either:
   \='magit  uses magit"
   :group 'consult-omni
   :type '(choice (const :tag "(Default) Use built-in vc" vc)
-                 (const :tag "Use Magit" magit)))
+          (const :tag "Use Magit" magit)))
+
+(defcustom consult-omni-projects-project-backend 'project
+  "Backend to use for project operations.
+
+Can be either:
+  \='project  uses built-in project.el library
+  \='projectile  uses projectile"
+  :group 'consult-omni
+  :type '(choice (const :tag "(Default) Use built-in project" project)
+          (const :tag "Use Projectile" projectile)))
 
 (defcustom consult-omni-projects-default-projects-folder nil
   "Parent directory for making new projects."
@@ -47,7 +57,7 @@ Can be either:
 The function should accept one argument, a project directory"
   :group 'consult-omni
   :type '(choice (function :tag "Open directory in dired" dired)
-                 (function :tag "Custom Function")))
+          (function :tag "Custom Function")))
 
 
 (defcustom consult-omni-projects-preview-func #'consult-omni--projects-default-preview
@@ -57,7 +67,7 @@ The function should accept one argument, a project candidate
 \(e.g. propertized string from `consult-omni-projects'\)."
   :group 'consult-omni
   :type '(choice (function :tag "Open project root in dired" consult-omni--projects-default-preview)
-                 (function :tag "Custom Function")))
+          (function :tag "Custom Function")))
 
 (defcustom consult-omni-projects-callback-func #'consult-omni--projects-default-callback
   "Function to call when selecting a project.
@@ -66,7 +76,7 @@ The function should accept one argument, a project candidate
 \(e.g. propertized string from `consult-omni-projects'\)."
   :group 'consult-omni
   :type '(choice (function :tag "Call project-switch-project with project root" consult-omni--projects-default-callback)
-                 (function :tag "Custom Function")))
+          (function :tag "Custom Function")))
 
 (defcustom consult-omni-projects-new-func #'consult-omni--projects-make-new-project-dwim
   "Function to call when selecting a new non-existinng project.
@@ -75,9 +85,9 @@ The function should accept one argument, a project candidate
 \(e.g. propertized string from `consult-omni-projects'\)."
   :group 'consult-omni
   :type '(choice (function :tag "(Default) Add existing folder or make a new project folder" consult-omni--projects-make-new-project-dwim)
-                 (function :tag "Find and add existing project folder" consult-omni--projects-add-project-to-list)
-                 (function :tag "Make a new project folder" consult-omni--projects-make-new-project)
-                 (function :tag "Custom Function")))
+          (function :tag "Find and add existing project folder" consult-omni--projects-add-project-to-list)
+          (function :tag "Make a new project folder" consult-omni--projects-make-new-project)
+          (function :tag "Custom Function")))
 
 (defcustom consult-omni-projects-create-new-func #'consult-omni--projects-create-new-git-project
   "Function to use for making new projects.
@@ -86,9 +96,9 @@ The function should accept one argument, a string with
 the directory path where the new project will be created."
   :group 'consult-omni
   :type '(choice (function :tag "(Default) Use magit-init if availbale otherwise fall back to make-directory" consult-omni--projects-create-new-git-project)
-                 (function :tag "Make a new Git directory with magit" magit-init)
-                 (function :tag "Make directory" make-directory)
-                 (function :tag "Custom Function")))
+          (function :tag "Make a new Git directory with magit" magit-init)
+          (function :tag "Make directory" make-directory)
+          (function :tag "Custom Function")))
 
 (defvar consult-omni--projects-create-new-project-hook nil
   "Functions called after `consult-omni-projects-create-new-func'.
@@ -252,16 +262,16 @@ well as the function
                (projects (cl-remove-if-not (lambda (item) (string-match (format ".*%s.*" query) (car item))) project--list)))
     (delq nil (cl-loop for item in  projects
                        collect (let* ((source "Projects")
-                               (path (car item))
-                               (project (and (stringp path) (file-exists-p path) (project--find-in-directory path)))
-                               (title (or (and project (project-root project)) path))
-                               (name (or (and project (project-name project)) (file-name-nondirectory path)))
-                               (p-files (and project (project-files project)))
-                               (nfiles (and (listp p-files) (length p-files)))
-                               (size (and (stringp title) (file-exists-p title) (file-size-human-readable (file-attribute-size (file-attributes title)))))
-                               (decorated (consult-omni--projects-format-candidate :source source :path title  :name name :nfiles nfiles :size size)))
-                          (when (stringp decorated) (add-text-properties 0 1 `(:source ,source :title ,title :query ,query :project ,project :dir ,title :name ,name) decorated))
-                          decorated)))))
+                                      (path (car item))
+                                      (project (and (stringp path) (file-exists-p path) (project--find-in-directory path)))
+                                      (title (or (and project (project-root project)) path))
+                                      (name (or (and project (project-name project)) (file-name-nondirectory path)))
+                                      (p-files (and project (project-files project)))
+                                      (nfiles (and (listp p-files) (length p-files)))
+                                      (size (and (stringp title) (file-exists-p title) (file-size-human-readable (file-attribute-size (file-attributes title)))))
+                                      (decorated (consult-omni--projects-format-candidate :source source :path title  :name name :nfiles nfiles :size size)))
+                                 (when (stringp decorated) (add-text-properties 0 1 `(:source ,source :title ,title :query ,query :project ,project :dir ,title :name ,name) decorated))
+                                 decorated)))))
 
 ;; Define the Projects source
 (consult-omni-define-source "Projects"
