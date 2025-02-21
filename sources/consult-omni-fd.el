@@ -102,7 +102,7 @@ well as the function
                             :sort t
                             :interactive consult-omni-intereactive-commands-type
                             :enabled (lambda () (or (executable-find "fdfind")
-                                               (executable-find "fd")))
+                                                    (executable-find "fd")))
                             :annotate nil)
 
 ;;; provide `consult-omni-fd' module
