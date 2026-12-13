@@ -1266,14 +1266,33 @@ from command-line options in a list of strings"
   (unless (member opt ignore-opts)
     (save-match-data
       (let* ((key (cond
-                   ((string-match "-\\{1,2\\}\\(?1:.*\\)$" opt)
+                   ((string-match "\\`-\\{1,2\\}\\(?1:[^-].*\\)\\'" opt)
                     (intern (concat ":" (match-string 1 opt))))
-                   ((string-match ":\\(?1:.*\\)$" opt)
+                   ((string-match "\\`:\\(?1:.+\\)\\'" opt)
                     (intern (concat ":" (match-string 1 opt))))
                    (t nil)))
              (val (or (cadr (member opt opts)) "nil")))
         (when key
           (cons key val))))))
+
+(defun consult-omni--command-split (input)
+  "Split INPUT into the query and a list of option strings.
+
+Options follow a double dash, as in “query -- :count 5”, the form
+consult-omni documents.  Consult 2 and later read a double dash as the
+end of options instead, so that form is split here: the part before the
+double dash goes through `consult--command-split', and the words after
+it are added to its options.  Other input is left to
+`consult--command-split'.  To search for a literal double dash, escape
+it as “\\--”."
+  (save-match-data
+    (if (string-match "\\(?:\\`\\| \\)--\\(?: \\|\\'\\)" input)
+        (let ((after (substring input (match-end 0))))
+          (pcase-let ((`(,query . ,before)
+                       (consult--command-split (substring input 0 (match-beginning 0)))))
+            (cons (string-trim query)
+                  (append before (split-string-shell-command (string-trim after))))))
+      (consult--command-split input))))
 
 (defun consult-omni--split-command (input &rest args)
   "Append command argument and options list in INPUT string to ARGS.
@@ -1283,7 +1302,7 @@ command line arguments and options \(e.g. count, page, ...\) in the INPUT
 string are extracted and appended to the ARGS list.  If there is a
 grouping option in INPUT \(e.g. “:group source”\), it is used to set
 `consult-omni--override-group-by'."
-  (pcase-let* ((`(,query . ,opts) (consult--command-split input))
+  (pcase-let* ((`(,query . ,opts) (consult-omni--command-split input))
                (args (if (member (flatten-list args) (list nil (list nil))) nil args)))
     (if (and opts (listp opts) (> (length opts) 0))
         (progn

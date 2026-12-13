@@ -89,7 +89,7 @@ Description of Arguments:
   DIR          a string; parent directory to use for getting PATHS"
   (pcase-let* ((`(_ ,paths ,dir) (consult--directory-prompt "" dir))
                (paths (if dir
-                          (mapcar (lambda (path) (file-truename (concat dir path))) paths)
+                          (mapcar (lambda (path) (file-truename (expand-file-name path dir))) paths)
                         paths)))
     (funcall make-builder paths)))
 

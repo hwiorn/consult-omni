@@ -77,7 +77,7 @@ well as the function
                (default-directory (or dir default-directory))
                (`(_ ,paths _) (consult--directory-prompt "" dir))
                (paths (if dir
-                          (mapcar (lambda (path) (file-truename (concat dir path))) paths)
+                          (mapcar (lambda (path) (file-truename (expand-file-name path dir))) paths)
                         paths))
                (consult-find-args (concat consult-omni-find-args
                                           (if (not hidden) " -not -iwholename *./[a-z]*")
